@@ -1,0 +1,22 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="nav">
+    <span class="logo">Work<b>Track</b></span>
+    <a class="current" th:if="${company != null}" th:href="@{/companies/{id}(id=${company.id})}" th:text="${company.name}"></a>
+    <a th:href="@{/}">Home</a>
+    <a th:if="${me.role.name() == 'ADMIN'}" th:href="@{/companies}">Companies</a>
+    <th:block th:if="${company != null}">
+        <a th:href="@{/companies/{id}/board(id=${company.id})}">Board</a>
+        <a th:href="@{/companies/{id}/employees(id=${company.id})}">Employees</a>
+        <a th:href="@{/companies/{id}/dashboard(id=${company.id})}">Dashboard</a>
+        <a th:href="@{/companies/{id}/attendance(id=${company.id})}">Attendance</a>
+        <a th:href="@{/companies/{id}/salary(id=${company.id})}">Salary</a>
+        <a th:href="@{/companies/{id}/contacts(id=${company.id})}">CRM</a>
+    </th:block>
+    <a th:if="${me.role.name() == 'ADMIN'}" th:href="@{/users}">Accounts</a>
+    <a th:href="@{/password}">Password</a>
+    <span class="avatar" th:text="${me.initials}" th:title="${me.name}"></span>
+    <form th:action="@{/logout}" method="post"><button>Log out</button></form>
+</header>
+</body>
+</html>

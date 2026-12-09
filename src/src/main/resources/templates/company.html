@@ -1,0 +1,48 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+  <h1 th:text="${company.name}"></h1>
+  <p>Choose what you want to do.</p>
+  <div class="tiles">
+    <a class="tile" th:href="@{/companies/{id}/board(id=${company.id})}">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/></svg></span>
+      <h2>Task board</h2><p>See every task by stage and move work forward</p>
+      <span class="pill" th:text="|${openCount} open tasks|"></span>
+    </a>
+    <a class="tile" th:if="${me.role.name() != 'EMPLOYEE'}" th:href="@{/companies/{id}/tasks/new(id=${company.id})}">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 7v6M16 10h6"/></svg></span>
+      <h2>Assign a task</h2><p>Give new work to a team member</p>
+    </a>
+    <a class="tile" th:href="@{/companies/{id}/employees(id=${company.id})}">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14c2.6 0 4 1.7 4 4.5"/></svg></span>
+      <h2>Employees</h2><p>Team members and how busy each one is</p>
+      <span class="pill" th:text="|${staffCount} people|"></span>
+    </a>
+    <a class="tile" th:href="@{/companies/{id}/dashboard(id=${company.id})}">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M2 20h20"/></svg></span>
+      <h2>Dashboard</h2><p>Totals by stage and overdue work</p>
+      <span class="pill" th:text="|${overdueCount} overdue|"></span>
+    </a>
+    <a class="tile" th:href="@{/companies/{id}/attendance(id=${company.id})}">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg></span>
+      <h2>Attendance</h2><p>Check in, check out and monthly records</p>
+    </a>
+    <a class="tile" th:href="@{/companies/{id}/salary(id=${company.id})}">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></span>
+      <h2 th:text="${me.role.name() == 'EMPLOYEE'} ? 'My salary' : 'Salary'"></h2><p>Monthly pay and payment status</p>
+    </a>
+    <a class="tile" th:href="@{/companies/{id}/contacts(id=${company.id})}">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="15" height="18" rx="2.5"/><circle cx="11.5" cy="10" r="2.6"/><path d="M7 17c.6-2.2 2.3-3.2 4.5-3.2s3.9 1 4.5 3.2M21 8v3M21 14v3"/></svg></span>
+      <h2>CRM</h2><p>Customer and lead contacts</p>
+    </a>
+    <a class="tile" th:if="${me.role.name() == 'ADMIN'}" th:href="@{/users}">
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="14" r="4"/><path d="M11 11l9-8M16 6l3 3"/></svg></span>
+      <h2>Manage accounts</h2><p>Add employees and choose their roles</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>

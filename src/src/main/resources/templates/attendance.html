@@ -1,0 +1,79 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+  <p class="crumb"><a th:href="@{/companies/{id}(id=${company.id})}" th:text="${company.name}"></a> / Attendance</p>
+  <h1>Attendance</h1>
+  <p class="note" th:if="${message}" th:text="${message}"></p>
+
+  <section class="card bar" th:if="${canCheck}">
+    <strong class="grow" th:text="'Today, ' + ${#temporals.format(today, 'EEEE dd MMM yyyy')}"></strong>
+    <span th:if="${todayRecord == null}">Not checked in yet</span>
+    <span th:if="${todayRecord != null}"
+          th:text="|In ${#temporals.format(todayRecord.checkIn, 'HH:mm')}| + (${todayRecord.checkOut != null} ? |, out ${#temporals.format(todayRecord.checkOut, 'HH:mm')}| : '')"></span>
+    <form th:if="${todayRecord == null}" th:action="@{/companies/{id}/attendance/checkin(id=${company.id})}" method="post"><button class="primary">Check in</button></form>
+    <form th:if="${todayRecord != null and todayRecord.checkOut == null}" th:action="@{/companies/{id}/attendance/checkout(id=${company.id})}" method="post"><button class="primary">Check out</button></form>
+    <span th:if="${todayRecord != null and todayRecord.checkOut != null}" class="pill">Done for today</span>
+  </section>
+
+  <form th:action="@{/companies/{id}/attendance(id=${company.id})}" method="get" class="sheetbar">
+    <label class="inline">Month <input type="month" name="month" th:value="${month}"></label>
+    <button>Show</button>
+    <span class="legend"><b class="full">✓</b> present &nbsp; <b class="part">•</b> not checked out &nbsp; <span class="swatch"></span> Sunday</span>
+  </form>
+
+  <div class="sheetwrap">
+    <table class="sheet grid">
+      <thead><tr>
+        <th class="rn">#</th>
+        <th class="name">Employee</th>
+        <th class="c" th:each="d : ${#numbers.sequence(1, daysInMonth)}" th:text="${d}"
+            th:classappend="${(sundays.contains(d) ? 'sun ' : '') + (d == todayDay ? 'today' : '')}"></th>
+        <th class="num">Days</th>
+      </tr></thead>
+      <tbody>
+      <tr th:each="p, it : ${rows}">
+        <td class="rn" th:text="${it.count}"></td>
+        <td class="name" th:text="${p.name}"></td>
+        <td class="c" th:each="d : ${#numbers.sequence(1, daysInMonth)}" th:with="a=${grid[p.id]?.get(d)}"
+            th:classappend="${(sundays.contains(d) ? 'sun ' : '') + (d == todayDay ? 'today ' : '') + (a != null ? (a.checkOut != null ? 'full' : 'part') : '')}"
+            th:title="${a != null ? #temporals.format(a.checkIn, 'HH:mm') + ' to ' + (a.checkOut != null ? #temporals.format(a.checkOut, 'HH:mm') : 'not out') : null}"
+            th:text="${a == null ? '' : (a.checkOut != null ? '✓' : '•')}"></td>
+        <td class="num" th:text="${days[p.id] ?: 0}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(rows)}"><td colspan="40">No employees in this company yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Daily log</h2>
+  <div class="sheetwrap">
+    <table class="sheet">
+      <thead><tr><th class="rn">#</th><th>Date</th><th>Employee</th><th>In</th><th>Out</th><th>Worked</th></tr></thead>
+      <tbody>
+      <tr th:each="a, it : ${records}">
+        <td class="rn" th:text="${it.count}"></td>
+        <td th:text="${#temporals.format(a.day, 'EEE dd MMM yyyy')}"></td>
+        <td th:text="${a.user.name}"></td>
+        <td th:text="${a.checkIn != null ? #temporals.format(a.checkIn, 'HH:mm') : '-'}"></td>
+        <td th:text="${a.checkOut != null ? #temporals.format(a.checkOut, 'HH:mm') : '-'}"></td>
+        <td th:text="${a.workedText}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(records)}"><td colspan="6">No attendance recorded for this month.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <form th:if="${manager}" th:action="@{/companies/{id}/attendance/correct(id=${company.id})}" method="post" class="card bar">
+    <strong class="grow">Add or correct a day</strong>
+    <select name="userId" aria-label="Employee" required><option th:each="p : ${staff}" th:value="${p.id}" th:text="${p.name}"></option></select>
+    <input type="date" name="day" th:value="${today}" th:max="${today}" required aria-label="Date">
+    <label class="inline">In <input type="time" name="checkIn"></label>
+    <label class="inline">Out <input type="time" name="checkOut"></label>
+    <button>Save</button>
+  </form>
+</main>
+</body>
+</html>

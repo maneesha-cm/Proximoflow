@@ -1,0 +1,53 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+  <p class="crumb"><a th:href="@{/companies/{id}(id=${company.id})}" th:text="${company.name}"></a> / CRM</p>
+  <p class="note" th:if="${message}" th:text="${message}"></p>
+  <div class="bar">
+    <h1 th:text="${company.name + ' CRM'}"></h1>
+    <form th:action="@{/companies/{id}/contacts(id=${company.id})}" method="get" class="bar">
+      <input name="q" th:value="${q}" placeholder="Search contacts" aria-label="Search contacts">
+      <select name="stage" aria-label="Stage">
+        <option value="">All stages</option>
+        <option th:each="s : ${stages}" th:value="${s.name()}" th:text="${s.label}" th:selected="${s == stage}"></option>
+      </select>
+      <button>Search</button>
+    </form>
+    <a class="button primary" th:href="@{/companies/{id}/contacts/new(id=${company.id})}">+ New contact</a>
+  </div>
+  <div class="sheetwrap">
+    <table class="sheet">
+      <thead><tr>
+        <th class="rn">#</th><th class="name">Name</th><th>Organisation</th><th>Phone</th><th>Email</th>
+        <th>Deal owner</th><th>Source</th><th>Stage</th><th>Notes</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+      <tr th:each="c, it : ${contacts}">
+        <td class="rn" th:text="${it.count}"></td>
+        <td class="name"><a th:href="@{/companies/{cid}/contacts/{id}(cid=${company.id},id=${c.id})}" th:text="${c.name}"></a></td>
+        <td th:text="${c.organisation}"></td>
+        <td th:text="${c.phone}"></td>
+        <td th:text="${c.email}"></td>
+        <td th:text="${c.owner != null ? c.owner.name : '-'}"></td>
+        <td th:text="${c.source != null ? c.source.label : '-'}"></td>
+        <td><span class="stage" th:classappend="'s-' + ${c.stage.name()}" th:text="${c.stage.label}"></span></td>
+        <td class="wide" th:text="${c.notes}"></td>
+        <td><div class="acts">
+          <a class="button" th:href="@{/companies/{cid}/contacts/{id}(cid=${company.id},id=${c.id})}">Edit</a>
+          <form th:if="${me.role.name() != 'EMPLOYEE'}" th:action="@{/companies/{cid}/contacts/{id}/delete(cid=${company.id},id=${c.id})}" method="post"
+                onsubmit="return confirm('Delete this contact?')">
+            <button class="danger">Delete</button>
+          </form>
+        </div></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(contacts)}"><td colspan="10">No contacts found.</td></tr>
+      </tbody>
+      <tfoot><tr><td></td><td th:text="|${#lists.size(contacts)} contacts|"></td><td colspan="8"></td></tr></tfoot>
+    </table>
+  </div>
+</main>
+</body>
+</html>

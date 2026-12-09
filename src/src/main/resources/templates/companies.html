@@ -1,0 +1,18 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+  <h1>Choose a company</h1>
+  <p>Click a company to open its workspace.</p>
+  <p class="note" th:if="${#lists.isEmpty(companies)}">No companies yet. Add them in CompanySeeder.java and run the app again.</p>
+  <div class="companies">
+    <a class="company" th:each="c : ${companies}" th:href="@{/companies/{id}(id=${c.id})}">
+      <strong th:text="${c.name}"></strong>
+      <span class="pill" th:text="|${open[c.id] ?: 0} open tasks|"></span>
+    </a>
+  </div>
+</main>
+</body>
+</html>

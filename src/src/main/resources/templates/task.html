@@ -1,0 +1,27 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="narrow">
+    <form th:action="${taskId == null} ? @{/companies/{cid}/tasks/new(cid=${company.id})} : @{/companies/{cid}/tasks/{id}(cid=${company.id},id=${taskId})}" th:object="${form}" method="post" class="card stack">
+        <h1 th:text="${taskId == null} ? 'New task' : 'Task'"></h1>
+        <p class="note" th:if="${#fields.hasErrors('*')}">Enter a title, an assignee and a valid due date.</p>
+        <fieldset class="stack" th:disabled="${me.role.name() == 'EMPLOYEE'}">
+            <label>Title<input th:field="*{title}" maxlength="150" required></label>
+            <label>Details<textarea th:field="*{details}" rows="4" maxlength="4000"></textarea></label>
+            <label>Assignee<select th:field="*{assigneeId}"><option th:each="p : ${people}" th:value="${p.id}" th:text="${p.name}"></option></select></label>
+            <label>Status<select th:field="*{status}"><option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}"></option></select></label>
+            <label>Priority<select th:field="*{priority}"><option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p}"></option></select></label>
+            <label>Due date<input type="date" name="due" th:value="${form.due}" required></label>
+        </fieldset>
+        <button class="primary" th:if="${me.role.name() != 'EMPLOYEE'}">Save task</button>
+        <a th:href="@{/companies/{cid}/board(cid=${company.id})}">Back to board</a>
+    </form>
+    <form th:if="${taskId != null and me.role.name() != 'EMPLOYEE'}" th:action="@{/companies/{cid}/tasks/{id}/delete(cid=${company.id},id=${taskId})}" method="post" class="card stack">
+        <label class="inline"><input type="checkbox" required> Yes, delete this task</label>
+        <button>Delete task</button>
+    </form>
+</main>
+</body>
+</html>

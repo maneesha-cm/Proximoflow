@@ -1,0 +1,42 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+  <p class="crumb"><a th:href="@{/companies/{id}(id=${company.id})}" th:text="${company.name}"></a> / Task board</p>
+  <p class="note" th:if="${message}" th:text="${message}"></p>
+  <div class="bar">
+    <h1 th:text="${company.name + ' tasks'}"></h1>
+    <form th:action="@{/companies/{cid}/board(cid=${company.id})}" method="get" class="bar">
+      <input name="q" th:value="${q}" placeholder="Search tasks" aria-label="Search tasks"><button>Search</button>
+    </form>
+    <a class="button primary" th:if="${me.role.name() != 'EMPLOYEE'}" th:href="@{/companies/{cid}/tasks/new(cid=${company.id})}">+ New task</a>
+  </div>
+  <div class="board">
+    <section class="col" th:each="s : ${statuses}" th:classappend="${s.name()}" th:attr="data-status=${s.name()}">
+      <h2 th:text="${s.label}"></h2>
+      <th:block th:each="t : ${tasks}">
+        <article class="card task" th:if="${t.status == s}"
+                 th:with="mine=${me.role.name() != 'EMPLOYEE' or t.assignee.id == me.id}"
+                 th:attr="draggable=${mine},data-id=${t.id}">
+          <a th:href="@{/companies/{cid}/tasks/{id}(cid=${company.id},id=${t.id})}" th:text="${t.title}"></a>
+          <div class="meta">
+            <span class="avatar" th:text="${t.assignee.initials}" th:title="${t.assignee.name}"></span>
+            <span class="tag" th:classappend="${t.priority.name()}" th:text="${t.priority}"></span>
+            <span th:classappend="${t.overdue} ? 'late'" th:text="${(t.overdue ? 'Overdue ' : 'Due ') + #temporals.format(t.due, 'dd MMM')}"></span>
+          </div>
+          <form th:if="${mine}" th:id="'move-' + ${t.id}" th:action="@{/companies/{cid}/tasks/{id}/status(cid=${company.id},id=${t.id})}" method="post" class="bar">
+            <select name="status" aria-label="Status">
+              <option th:each="x : ${statuses}" th:value="${x.name()}" th:text="${x.label}" th:selected="${x == t.status}"></option>
+            </select>
+            <button>Move</button>
+          </form>
+        </article>
+      </th:block>
+    </section>
+  </div>
+</main>
+<script th:src="@{/board.js}"></script>
+</body>
+</html>

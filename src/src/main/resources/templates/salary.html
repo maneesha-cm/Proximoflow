@@ -1,0 +1,84 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+  <p class="crumb"><a th:href="@{/companies/{id}(id=${company.id})}" th:text="${company.name}"></a> / Salary</p>
+  <h1 th:text="${manager} ? 'Salary sheet' : 'My salary'"></h1>
+  <p class="note" th:if="${message}" th:text="${message}"></p>
+
+  <th:block th:if="${manager}">
+    <form th:action="@{/companies/{id}/salary(id=${company.id})}" method="get" class="sheetbar">
+      <label class="inline">Month <input type="month" name="month" th:value="${month}"></label>
+      <button>Show</button>
+      <span class="legend">Change a figure, then click Save at the end of that row.</span>
+    </form>
+    <div class="sheetwrap">
+      <table class="sheet">
+        <thead><tr>
+          <th class="rn">#</th><th class="name">Employee</th><th class="num">Basic ₹</th><th class="num">Bonus ₹</th>
+          <th class="num">Deductions ₹</th><th class="num">Net ₹</th><th>Note</th><th>Paid</th><th></th>
+        </tr></thead>
+        <tbody>
+        <tr class="edit" th:each="p, it : ${staff}" th:with="s=${slips[p.id]}">
+          <td class="rn"><span th:text="${it.count}"></span>
+            <form th:id="'f-' + ${p.id}" th:action="@{/companies/{id}/salary(id=${company.id})}" method="post">
+              <input type="hidden" name="userId" th:value="${p.id}">
+              <input type="hidden" name="period" th:value="${month}">
+            </form></td>
+          <td class="name" th:text="${p.name}"></td>
+          <td><input type="number" name="basic" step="0.01" min="0" max="10000000" required th:attr="form='f-' + ${p.id}" th:value="${s != null ? s.basic : 0}"></td>
+          <td><input type="number" name="bonus" step="0.01" min="0" max="10000000" required th:attr="form='f-' + ${p.id}" th:value="${s != null ? s.bonus : 0}"></td>
+          <td><input type="number" name="deductions" step="0.01" min="0" max="10000000" required th:attr="form='f-' + ${p.id}" th:value="${s != null ? s.deductions : 0}"></td>
+          <td class="num net" th:text="${s != null ? #numbers.formatDecimal(s.net, 1, 'COMMA', 2, 'POINT') : '0.00'}"></td>
+          <td><input class="txt" name="note" maxlength="200" placeholder="Note" aria-label="Note" th:attr="form='f-' + ${p.id}" th:value="${s != null ? s.note : ''}"></td>
+          <td><input type="checkbox" name="paid" value="true" aria-label="Paid" th:attr="form='f-' + ${p.id}" th:checked="${s != null and s.paid}"></td>
+          <td><button th:attr="form='f-' + ${p.id}">Save</button></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(staff)}"><td colspan="9">No employees in this company yet.</td></tr>
+        </tbody>
+        <tfoot><tr>
+          <td></td><td>Total (saved)</td>
+          <td class="num" th:text="${#numbers.formatDecimal(totalBasic, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="num" th:text="${#numbers.formatDecimal(totalBonus, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="num" th:text="${#numbers.formatDecimal(totalDeductions, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="num" th:text="${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td colspan="3"></td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <script>
+      document.querySelectorAll('tr.edit').forEach(function (row) {
+        function val(name) { return parseFloat(row.querySelector('[name=' + name + ']').value) || 0; }
+        row.addEventListener('input', function () {
+          row.querySelector('.net').textContent =
+            (val('basic') + val('bonus') - val('deductions')).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        });
+      });
+    </script>
+  </th:block>
+
+  <th:block th:unless="${manager}">
+    <div class="sheetwrap">
+      <table class="sheet">
+        <thead><tr><th class="rn">#</th><th>Month</th><th class="num">Basic ₹</th><th class="num">Bonus ₹</th><th class="num">Deductions ₹</th><th class="num">Net ₹</th><th>Status</th><th>Note</th></tr></thead>
+        <tbody>
+        <tr th:each="s, it : ${mine}">
+          <td class="rn" th:text="${it.count}"></td>
+          <td th:text="${s.period}"></td>
+          <td class="num" th:text="${#numbers.formatDecimal(s.basic, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="num" th:text="${#numbers.formatDecimal(s.bonus, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="num" th:text="${#numbers.formatDecimal(s.deductions, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="num"><strong th:text="${#numbers.formatDecimal(s.net, 1, 'COMMA', 2, 'POINT')}"></strong></td>
+          <td><span class="badge" th:classappend="${s.paid} ? 'ok' : 'wait'" th:text="${s.paid} ? 'Paid' : 'Not paid yet'"></span></td>
+          <td th:text="${s.note}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(mine)}"><td colspan="8">No salary has been recorded for you yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </th:block>
+</main>
+</body>
+</html>

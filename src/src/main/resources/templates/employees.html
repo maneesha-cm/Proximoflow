@@ -1,0 +1,20 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+  <p class="crumb"><a th:href="@{/companies/{id}(id=${company.id})}" th:text="${company.name}"></a> / Employees</p>
+  <h1>Employees</h1>
+  <p class="note" th:if="${#lists.isEmpty(staff)}">No employees in this company yet. An administrator can add them under Manage accounts.</p>
+  <div class="people">
+    <article class="card person" th:each="p : ${staff}">
+      <div class="meta"><span class="avatar" th:text="${p.initials}"></span><strong th:text="${p.name}"></strong></div>
+      <div class="meta"><span class="tag" th:text="${p.role}"></span><span th:text="|${open[p.id] ?: 0} open tasks|"></span></div>
+      <a class="button" th:if="${me.role.name() != 'EMPLOYEE'}" th:href="@{/companies/{cid}/tasks/new(cid=${company.id},assignee=${p.id})}">Assign a task</a>
+    </article>
+  </div>
+  <p><a class="button" th:if="${me.role.name() == 'ADMIN'}" th:href="@{/users}">Manage accounts</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+  <p class="crumb"><a th:href="@{/companies/{id}(id=${company.id})}" th:text="${company.name}"></a> / Dashboard</p>
+  <h1 th:text="${company.name + ' dashboard'}"></h1>
+  <div class="board">
+    <div class="card stat" th:each="entry : ${byStatus}">
+      <span th:text="${entry.key}"></span>
+      <strong th:text="${entry.value}"></strong>
+      <progress th:value="${entry.value}" th:max="${total == 0 ? 1 : total}"></progress>
+    </div>
+  </div>
+  <section class="card">
+    <h2 th:text="'Overdue (' + ${#lists.size(overdue)} + ')'"></h2>
+    <p th:if="${#lists.isEmpty(overdue)}">Nothing is overdue.</p>
+    <p th:each="t : ${overdue}">
+      <a th:href="@{/companies/{cid}/tasks/{id}(cid=${company.id},id=${t.id})}" th:text="${t.title}"></a>
+      <span class="late" th:text="${t.assignee.name + ', ' + #temporals.format(t.due, 'dd MMM')}"></span>
+    </p>
+  </section>
+</main>
+</body>
+</html>

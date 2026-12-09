@@ -1,0 +1,33 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WorkTrack</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="narrow">
+  <form th:action="${contactId == null} ? @{/companies/{cid}/contacts/new(cid=${company.id})} : @{/companies/{cid}/contacts/{id}(cid=${company.id},id=${contactId})}" th:object="${form}" method="post" class="card stack">
+    <h1 th:text="${contactId == null} ? 'New contact' : 'Contact'"></h1>
+    <p class="note" th:if="${#fields.hasErrors('*')}">Enter a name. If you add an email, check that it is valid.</p>
+    <label>Name<input th:field="*{name}" maxlength="100" required></label>
+    <label>Company or organisation<input th:field="*{organisation}" maxlength="100"></label>
+    <label>Phone<input th:field="*{phone}" maxlength="30"></label>
+    <label>Email<input th:field="*{email}" maxlength="120"></label>
+    <label>Deal owner
+      <select th:field="*{ownerId}"><option value="">Nobody yet</option><option th:each="p : ${people}" th:value="${p.id}" th:text="${p.name}"></option></select>
+    </label>
+    <label>Source
+      <select th:field="*{source}"><option value="">Not known</option><option th:each="s : ${sources}" th:value="${s.name()}" th:text="${s.label}"></option></select>
+    </label>
+    <label>Stage
+      <select th:field="*{stage}"><option th:each="s : ${stages}" th:value="${s.name()}" th:text="${s.label}"></option></select>
+    </label>
+    <label>Notes<textarea th:field="*{notes}" rows="4" maxlength="2000"></textarea></label>
+    <button class="primary">Save contact</button>
+    <a th:href="@{/companies/{cid}/contacts(cid=${company.id})}">Back to contacts</a>
+  </form>
+  <form th:if="${contactId != null and me.role.name() != 'EMPLOYEE'}" th:action="@{/companies/{cid}/contacts/{id}/delete(cid=${company.id},id=${contactId})}" method="post" class="card stack"
+        onsubmit="return confirm('Delete this contact?')">
+    <button class="danger">Delete contact</button>
+  </form>
+</main>
+</body>
+</html>
